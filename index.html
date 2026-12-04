@@ -135,7 +135,7 @@ var $=function(i){return document.getElementById(i)};
 var LS={g:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* ====== DATABASE: paste your Firebase Realtime Database URL here (no trailing slash) ====== */
-var FB="https://pixelfront-default-rtdb.europe-west1.firebasedatabase.app";
+var FB="https://pwgiste-default-rtdb.europe-west1.firebasedatabase.app";
 /* ========================================================================================== */
 var ONLINE=FB.indexOf("YOUR-PROJECT")<0;
 /* false: links look like site.com/#-11,10 (works on every host). true: site.com/-11,10 (needs your host to redirect unknown paths to index.html) */
