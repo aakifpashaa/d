@@ -556,21 +556,21 @@ $("bStat").onclick=function(){$("statm").classList.add("show");loadStat()};
 
 /* ---- map loading ---- */
 function setSea(r,g,b){var h="#"+[r,g,b].map(function(v){return("0"+v.toString(16)).slice(-2)}).join("");SEA=h;PAL[12]=h;PRGB[12]=[r,g,b];nc.clear();document.documentElement.style.background=h;document.body.style.background=h;cv.style.background=h;if(pal.children[12])pal.children[12].style.background=h}
-function buildMap(done){var c=document.createElement("canvas"),RH=128;c.width=IW;c.height=RH;var g=c.getContext("2d",{willReadFrequently:true});low=new Uint8Array((IW*IH+7)>>3);var got=false,y0=0;
+function buildMap(done){var c=document.createElement("canvas"),RH=64;c.width=IW;c.height=RH;var g=c.getContext("2d",{willReadFrequently:true});low=new Uint8Array((IW*IH+7)>>3);var got=false,y0=0;
 (function step(){try{var t=Date.now();do{var h=Math.min(RH,IH-y0);g.clearRect(0,0,IW,RH);g.drawImage(img,0,y0,IW,h,0,0,IW,h);var d=g.getImageData(0,0,IW,h).data,o=y0*IW;
-for(var i=0,n=IW*h;i<n;i++){var j=i<<2;if((d[j+2]-d[j])>20){if(!got){got=true;setSea(d[j],d[j+1],d[j+2])}}else{var k=o+i;low[k>>3]|=1<<(k&7)}}y0+=RH}while(y0<IH&&Date.now()-t<10)}catch(e){toast("Map unreadable (CORS?)",9000);return}
+for(var i=0,n=IW*h;i<n;i++){var j=i<<2;if((d[j+2]-d[j])>20){if(!got){got=true;setSea(d[j],d[j+1],d[j+2])}}else{var k=o+i;low[k>>3]|=1<<(k&7)}}y0+=RH}while(y0<IH&&Date.now()-t<6)}catch(e){toast("Map unreadable (CORS?)",9000);return}
 if(y0<IH)setTimeout(step,0);else done()})()}
 applyCfg();resize();
 /* PASTE your original backup map data URI between the quotes below (optional). */
 var EMB="";
 function fallback(){if(EMB)load(EMB,true);else toast("Map could not be loaded")}
 var started=false;
-function start(im,emb){img=im;IW=im.naturalWidth;IH=im.naturalHeight;SC=IW>6000?1:4;SH=SC===4?2:0;W=IW*SC;H=IH*SC;OX=W>>1;OY=H>>1;TW=Math.ceil(W/TS);
+function start(im,emb){img=im;IW=im.naturalWidth||im.width;IH=im.naturalHeight||im.height;SC=IW>6000?1:4;SH=SC===4?2:0;W=IW*SC;H=IH*SC;OX=W>>1;OY=H>>1;TW=Math.ceil(W/TS);
 buildMap(function(){if(!started){started=true;startSync()}});
 s=.5;clamp();tx=(innerWidth-W*s)/2;ty=(innerHeight-H*s)/2;clamp();
 var m=/(-?\d+),(-?\d+)/.exec(decodeURIComponent(location.pathname+location.hash));if(m)goTo(+m[1]+OX,+m[2]+OY,8);
 centerCur();dirty=1}
-function load(src,emb){var im=new Image();if(!emb)im.crossOrigin="anonymous";im.onload=function(){start(im,emb)};im.onerror=function(){if(!emb){toast("Harita yüklenemedi: link süresi dolmuş olabilir",9000)}};im.src=src}
+function load(src,emb){var im=new Image();if(!emb)im.crossOrigin="anonymous";im.onload=function(){if(window.createImageBitmap)createImageBitmap(im).then(function(b){start(b,emb)},function(){start(im,emb)});else start(im,emb)};im.onerror=function(){if(!emb){toast("Harita yüklenemedi: link süresi dolmuş olabilir",9000)}};im.src=src}
 load(MAPURL,false);
 })();
 </script>
