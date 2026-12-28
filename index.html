@@ -235,7 +235,8 @@ window.addEventListener("resize",resize);
 /* ---- online sync (only 3 live streams, browsers allow ~6 connections per site) ---- */
 var seenC={},annFirst=true,lastAnn=null;
 function addC(k,m){if(!m||seenC[k]||typeof m!=="object")return;seenC[k]=1;addMsg(String(m.n||"?").slice(0,24),String(m.m||"").slice(0,200),+m.t||Date.now(),typeof m.a==="string"&&m.a.length<20000?m.a:"",String(m.u||""),String(m.f||""))}
-function pxApply(k,c){var r=/^(\d+)_(\d+)$/.exec(k);if(!r)return;var x=+r[1],y=+r[2];if(isLand(x,y)&&typeof c==="number"&&c>=0&&c<PAL.length&&pm.get(y*W+x)!==c)setPx(x,y,c)}
+function inMap(x,y){return x>=0&&y>=0&&x<W&&y<H}
+function pxApply(k,c){var r=/^(\d+)_(\d+)$/.exec(k);if(!r)return;var x=+r[1],y=+r[2];if(inMap(x,y)&&typeof c==="number"&&c>=0&&c<PAL.length&&pm.get(y*W+x)!==c)setPx(x,y,c)}
 var CTRY={},CHAOS=null,BASE=MAXS;
 function setCtry(){FACT.length=0;CF={};for(var k in FNAME)delete FNAME[k];var r=CTRY.reb||{};FACT.push(["reb","Rebels"]);Object.keys(CTRY).sort().forEach(function(id){var c=CTRY[id];if(!c)return;if(/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c.fl||""))CF[id]=c.fl;if(id!=="reb")FACT.push([id,String(c.n||"?")])});FACT.forEach(function(f){FNAME[f[0]]=f[1]});
 if(acct&&acct.f&&!FNAME[acct.f]){delete acct.f;LS.s("pf_acct",acct);toast("Your country was removed. Choose a new one.")}renderCtry()}
@@ -266,7 +267,7 @@ if(p==="/"){var go=function(){if(needBase){needBase=false;loadBase()}};if(!d)ret
 (function step(){var t=Date.now();while(i<ks.length&&Date.now()-t<8){var k=ks[i++];if(k.indexOf("_")>0)applyRec(k,d[k]);else if(d[k]&&typeof d[k]==="object")bs.push(k)}if(i<ks.length)return void setTimeout(step,0);bs.sort(function(a,b){return a-b});var j=0;(function st2(){var t2=Date.now();while(j<bs.length&&Date.now()-t2<8)applyBucket(d[bs[j++]]);if(j<bs.length)setTimeout(st2,0);else go()})()})();return}
 var a=p.split("/").filter(Boolean);
 if(a.length===1){if(a[0].indexOf("_")>0)applyRec(a[0],d);else applyBucket(d)}else if(a.length===2)applyRec(a[1],d)}
-function loadBase(){if(baseBusy)return;baseBusy=true;jget("/base.json").then(function(o){var ks=o?Object.keys(o):[],i=0;(function step(){var t=0;while(i<ks.length&&t<25){var key=ks[i++],m=/^(\d+)_(\d+)$/.exec(key);t++;if(!m||typeof o[key]!=="string")continue;var bx=(+m[1])<<7,by=(+m[2])<<7;decChunk(o[key],function(idx,c){var x=bx|(idx&127),y=by|(idx>>7);if(c<PAL.length&&!recent.has(y*W+x)&&isLand(x,y)&&pm.get(y*W+x)!==c)setPx(x,y,c)})}if(i<ks.length)setTimeout(step,0);else baseBusy=false})()}).catch(function(){baseBusy=false;setTimeout(loadBase,5000)})}
+function loadBase(){if(baseBusy)return;baseBusy=true;jget("/base.json").then(function(o){var ks=o?Object.keys(o):[],i=0;(function step(){var t=0;while(i<ks.length&&t<25){var key=ks[i++],m=/^(\d+)_(\d+)$/.exec(key);t++;if(!m||typeof o[key]!=="string")continue;var bx=(+m[1])<<7,by=(+m[2])<<7;decChunk(o[key],function(idx,c){var x=bx|(idx&127),y=by|(idx>>7);if(c<PAL.length&&!recent.has(y*W+x)&&inMap(x,y)&&pm.get(y*W+x)!==c)setPx(x,y,c)})}if(i<ks.length)setTimeout(step,0);else baseBusy=false})()}).catch(function(){baseBusy=false;setTimeout(loadBase,5000)})}
 function cmpTick(){if(document.hidden||!ONLINE)return;jget("/meta/cmpAt.json").then(function(v){if(!v||Date.now()-v>36e5)compact(false)}).catch(function(){})}
 function compact(force,say){say=say||function(){};if(!ONLINE)return Promise.resolve("Offline");var me=Math.random().toString(36).slice(2),cur=Math.floor(Date.now()/36e5),busy="Another device is already saving the map";
 return jget("/meta/cmp.json").then(function(v){if(v&&v.id&&Date.now()-v.t<(force?45000:900000))return busy;return api("PUT","/meta/cmp",{t:Date.now(),id:me}).then(function(){return new Promise(function(r){setTimeout(r,2500)})}).then(function(){return jget("/meta/cmp.json")}).then(function(v2){if(!v2||v2.id!==me)return busy;return runCompact(cur,force,say).then(function(m){return api("PUT","/meta/cmp",{t:0,id:""}).then(function(){return m})},function(e){api("PUT","/meta/cmp",{t:0,id:""}).catch(function(){});throw e})})})}
@@ -287,7 +288,7 @@ function delNext(){if(j>=dels.length)return Promise.resolve();var o={},c=0;while
 return delNext()}).then(function(){return api("PUT","/meta/cmpAt",Date.now())}).then(function(){return "Saved "+n.toLocaleString()+" pixels into the main map and deleted their records"})})})}
 function compUI(b){b.insertAdjacentHTML("beforeend",'<h3>Map storage</h3><p style="margin:0 0 6px;font-size:12px;opacity:.7">Pixels are merged into the main map 1 hour after they are placed and their individual records are deleted.</p><div class="row"><button class="pb" id="cmpb">Save map now</button></div><div id="cmpt" style="font-size:12px;opacity:.8"></div>');
 $("cmpb").onclick=function(){var t=$("cmpt");t.textContent="Working...";compact(true,function(m){var e=$("cmpt");if(e)e.textContent=m}).then(function(r){var e=$("cmpt");if(e)e.textContent=r}).catch(function(e){var x=$("cmpt");if(x)x.textContent="Failed: "+(e&&e.message)})}}
-function startPx(){stream("/px.json",handlePx,function(ok){if(ok){if(pxOpened){needBase=true;recent.clear()}pxOpened=true}});setTimeout(function(){if(needBase){needBase=false;loadBase()}},6000);setTimeout(cmpTick,20000+Math.random()*60000);setInterval(cmpTick,600000);}
+function startPx(){setTimeout(function(){if(!pxOpened)toast("Pixels are not loading: the database is slow or overloaded",9000)},20000);stream("/px.json",handlePx,function(ok){if(ok){if(pxOpened){needBase=true;recent.clear()}pxOpened=true}});setTimeout(function(){if(needBase){needBase=false;loadBase()}},6000);setTimeout(cmpTick,20000+Math.random()*60000);setInterval(cmpTick,600000);}
 function startSync(){
   if(!ONLINE){$("cst").textContent="(database not set)";toast("Database not configured: set FB in the code");return}
   fetch(FB+"/.json?shallow=true").then(function(r){if(!r.ok)toast("Database answered "+r.status)}).catch(function(e){toast("Cannot reach database from "+location.origin+" ("+(e&&e.message)+")")});
@@ -581,7 +582,7 @@ var EMB="";
 function fallback(){if(EMB)load(EMB,true);else toast("Map could not be loaded")}
 var started=false;
 function start(im,emb){img=im;IW=im.naturalWidth||im.width;IH=im.naturalHeight||im.height;SC=IW>6000?1:4;SH=SC===4?2:0;W=IW*SC;H=IH*SC;OX=W>>1;OY=H>>1;TW=Math.ceil(W/TS);
-if(!started){started=true;startSync()}buildMap(function(){if(ONLINE)startPx()});
+if(!started){started=true;startSync()}if(ONLINE)startPx();buildMap(function(){});
 s=.5;clamp();tx=(innerWidth-W*s)/2;ty=(innerHeight-H*s)/2;clamp();
 var m=/(-?\d+),(-?\d+)/.exec(decodeURIComponent(location.pathname+location.hash));if(m)goTo(+m[1]+OX,+m[2]+OY,8);
 centerCur();dirty=1}
