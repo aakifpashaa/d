@@ -142,10 +142,10 @@ select{flex:1;min-width:0;padding:9px 10px;border-radius:8px;border:2px solid va
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var LS={g:function(k,d){try{var v=localStorage.getItem("s4_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:function(k,v){try{localStorage.setItem("s4_"+k,JSON.stringify(v))}catch(e){}}};
+var LS={g:function(k,d){try{var v=localStorage.getItem("s5_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},s:function(k,v){try{localStorage.setItem("s5_"+k,JSON.stringify(v))}catch(e){}}};
 
 /* ====== DATABASE: paste your Firebase Realtime Database URL here (no trailing slash) ====== */
-var FB="https://pwgiste-default-rtdb.europe-west1.firebasedatabase.app/s4";
+var FB="https://pixelworldgamexyz-default-rtdb.europe-west1.firebasedatabase.app";
 /* ========================================================================================== */
 var ONLINE=FB.indexOf("YOUR-PROJECT")<0;
 /* false: links look like site.com/#-11,10 (works on every host). true: site.com/-11,10 (needs your host to redirect unknown paths to index.html) */
@@ -355,7 +355,7 @@ $("br").oninput=function(){cfg.br=+this.value;applyCfg()};
 var TP=LS.g("pf_tpl",[]),tmode="list",editT=null;
 function parseXY(v){var m=/^\s*\(?\s*(-?\d+)\s*[,;\s]\s*(-?\d+)\s*\)?\s*$/.exec(String(v));return m?[+m[1],+m[2]]:null}
 function prep(t,cb){var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=t.w=im.naturalWidth;c.height=t.h=im.naturalHeight;var g=c.getContext("2d",{willReadFrequently:true});g.drawImage(im,0,0);t.cv=c;t.td=g.getImageData(0,0,t.w,t.h);dirty=1;if(cb)cb()};im.onerror=function(){toast("Could not read template image")};im.src=t.d}
-function saveT(){try{localStorage.setItem("s4_pf_tpl",JSON.stringify(TP.map(function(t){return{id:t.id,name:t.name,x:t.x,y:t.y,op:t.op,vis:t.vis,d:t.d}})))}catch(e){toast("Template too large to save; it only lasts this session")}}
+function saveT(){try{localStorage.setItem("s5_pf_tpl",JSON.stringify(TP.map(function(t){return{id:t.id,name:t.name,x:t.x,y:t.y,op:t.op,vis:t.vis,d:t.d}})))}catch(e){toast("Template too large to save; it only lasts this session")}}
 TP.forEach(function(t){prep(t)});
 function renderTpl(){var b=$("tbody");b.innerHTML="";
 if(tmode==="edit"&&editT){var et=editT;b.insertAdjacentHTML("beforeend",'<h3 style="margin-top:0">Edit template</h3><div class="row"><label>Template name</label><input type="text" id="en" maxlength="30"></div><div class="row"><label>Coordinates (top-left corner, X,Y)</label><input type="text" id="exy" placeholder="X,Y"><button class="sb" id="ecn">Center</button></div><div class="row"><label>Replace image (optional)</label><input type="file" id="ef" accept="image/*"></div><div class="row"><button class="pb" id="eo">Save</button><button class="sb" id="ecx">Cancel</button></div>');
